@@ -87,7 +87,8 @@
           
           <el-button
             v-if="showExpand"
-            type="text"
+            type="primary"
+            link
             @click="expanded = !expanded"
           >
             {{ expanded ? '收起' : '展开' }}

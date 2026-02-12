@@ -86,7 +86,7 @@
             
             <el-form-item>
               <el-checkbox v-model="loginForm.remember">记住密码</el-checkbox>
-              <el-button type="text" @click="showForgetDialog">忘记密码？</el-button>
+              <el-button type="primary" link @click="showForgetDialog">忘记密码？</el-button>
             </el-form-item>
             
             <el-form-item>

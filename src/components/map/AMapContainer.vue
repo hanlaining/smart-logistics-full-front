@@ -103,7 +103,7 @@
         <template #header>
           <div class="measure-header">
             <span>测量工具</span>
-            <el-button type="text" :icon="Close" @click="closeMeasure" />
+            <el-button type="primary" link :icon="Close" @click="closeMeasure" />
           </div>
         </template>
         

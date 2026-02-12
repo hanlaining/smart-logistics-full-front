@@ -431,9 +431,19 @@ onMounted(() => {
 const loadOperationLogs = async () => {
   try {
     const response = await getOperationLogs({ page: 1, limit: 10 })
-    operationLogs.value = response.data.list
+    // 处理响应数据格式：可能是 { data: { list: [] } } 或直接 { list: [] }
+    if (response && response.data && Array.isArray(response.data.list)) {
+      operationLogs.value = response.data.list
+    } else if (response && Array.isArray(response.list)) {
+      operationLogs.value = response.list
+    } else if (Array.isArray(response)) {
+      operationLogs.value = response
+    } else {
+      operationLogs.value = []
+    }
   } catch (error) {
     console.error('加载操作日志失败:', error)
+    operationLogs.value = []
   }
 }
 </script>

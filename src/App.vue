@@ -45,7 +45,7 @@
           </el-icon>
           <span>{{ notification.message }}</span>
         </div>
-        <el-button type="text" :icon="Close" @click="removeNotification(index)" />
+        <el-button type="primary" link :icon="Close" @click="removeNotification(index)" />
       </div>
     </div>
   </div>
@@ -70,9 +70,18 @@ const showDebug = computed(() => {
 
 // 初始化WebSocket连接（实时推送，对接后端 TrackWebSocket：/websocket/track/{adminId}）
 const initWebSocket = async () => {
+  // 🎭 Mock 模式下跳过 WebSocket 连接
+  const useMock = import.meta.env.VITE_USE_MOCK === 'true' || import.meta.env.VITE_USE_MOCK === true
+  if (useMock) {
+    if (import.meta.env.MODE === 'development') {
+      console.info('[WebSocket] 🎭 Mock 模式已启用，跳过 WebSocket 连接。如需测试实时推送，请关闭 Mock 模式或配置后端 WebSocket 服务。')
+    }
+    return
+  }
+  
   try {
     const baseUrl = import.meta.env.VITE_WS_BASE_URL
-    if (!baseUrl || typeof baseUrl !== 'string') {
+    if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
       if (import.meta.env.MODE === 'development') {
         console.info('[WebSocket] 未配置 VITE_WS_BASE_URL，实时推送不可用。对接后端后请在 .env 中配置，例如：ws://localhost:8081')
       }
@@ -113,8 +122,14 @@ const initWebSocket = async () => {
     })
     
   } catch (error) {
-    console.error('WebSocket连接失败:', error)
-    showNotification('WebSocket连接失败', 'error')
+    // 在开发环境下，如果连接失败且不是 Mock 模式，才显示错误
+    if (!useMock) {
+      console.error('WebSocket连接失败:', error)
+      // 只在非静默模式下显示错误通知
+      if (import.meta.env.MODE === 'development') {
+        console.warn('[WebSocket] 连接失败，可能是后端服务未启动。如果使用 Mock 模式，请设置 VITE_USE_MOCK=true')
+      }
+    }
   }
 }
 

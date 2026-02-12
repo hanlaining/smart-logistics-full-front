@@ -87,7 +87,8 @@
         <div class="list-header">
           <h4>途经点</h4>
           <el-button
-            type="text"
+            type="primary"
+            link
             size="small"
             @click="showAllWaypoints = !showAllWaypoints"
           >
@@ -124,7 +125,8 @@
         <div class="info-card-header">
           <h4>当前位置信息</h4>
           <el-button
-            type="text"
+            type="primary"
+            link
             size="small"
             :icon="Close"
             @click="currentPoint = null"

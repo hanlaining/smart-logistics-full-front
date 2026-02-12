@@ -67,7 +67,7 @@
           <template #default="{ row }">
             <el-popover placement="right" :width="200" trigger="hover">
               <template #reference>
-                <el-button type="text">{{ row.goods }}</el-button>
+                <el-button type="primary" link>{{ row.goods }}</el-button>
               </template>
               <div class="goods-detail">
                 <p>类型：{{ row.goodsType }}</p>

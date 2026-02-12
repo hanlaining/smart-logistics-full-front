@@ -104,7 +104,7 @@
         <template #header>
           <div class="card-header">
             <h3>服务状态监控</h3>
-            <el-button type="text" :icon="Refresh" @click="refreshServices" />
+            <el-button type="primary" link :icon="Refresh" @click="refreshServices" />
           </div>
         </template>
         
@@ -142,7 +142,7 @@
               >
                 启动
               </el-button>
-              <el-button type="text" size="small" @click="restartService(service)">
+              <el-button type="primary" link size="small" @click="restartService(service)">
                 重启
               </el-button>
             </div>
@@ -241,7 +241,7 @@
             <el-table-column prop="ip" label="IP地址" width="120" />
             <el-table-column label="操作" width="100">
               <template #default="{ row }">
-                <el-button type="text" size="small" @click="viewLogDetail(row)">
+                <el-button type="primary" link size="small" @click="viewLogDetail(row)">
                   详情
                 </el-button>
               </template>

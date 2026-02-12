@@ -61,7 +61,8 @@
         </el-button>
         
         <el-button 
-          type="text"
+          type="primary"
+          link
           size="large"
           @click="viewSystemStatus"
           class="status-btn"
@@ -75,13 +76,13 @@
       <div class="support-section">
         <p>如果问题持续存在，请立即联系技术支持团队</p>
         <div class="contact-ways">
-          <el-button type="text" @click="callSupport">
+          <el-button type="primary" link @click="callSupport">
             <i class="el-icon-phone"></i> 电话支持
           </el-button>
-          <el-button type="text" @click="emailSupport">
+          <el-button type="primary" link @click="emailSupport">
             <i class="el-icon-message"></i> 邮件支持
           </el-button>
-          <el-button type="text" @click="onlineSupport">
+          <el-button type="primary" link @click="onlineSupport">
             <i class="el-icon-chat-dot-round"></i> 在线客服
           </el-button>
         </div>

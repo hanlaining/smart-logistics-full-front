@@ -110,7 +110,8 @@
           轨迹
         </el-button>
         <el-button
-          type="text"
+          type="primary"
+          link
           size="small"
           @click="handleDetailClick"
         >

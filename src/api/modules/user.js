@@ -135,11 +135,7 @@ export const changePassword = (data) => {
 
 // 获取用户操作日志
 export const getOperationLogs = (params) => {
-  return request({
-    url: "/api/user/operation-logs",
-    method: "get",
-    params,
-  });
+  return request.get("/api/user/operation-logs", params);
 };
 
 // 上传头像

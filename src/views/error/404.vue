@@ -183,7 +183,8 @@
         </el-button>
         
         <el-button
-          type="text"
+          type="primary"
+          link
           @click="reportProblem"
           class="action-btn report-btn"
         >
@@ -209,7 +210,7 @@
       <div class="logistics-stats">
         <div class="stats-header">
           <h4><i class="el-icon-data-line"></i> 实时物流数据</h4>
-          <el-button type="text" size="small" @click="refreshStats">
+          <el-button type="primary" link size="small" @click="refreshStats">
             <i class="el-icon-refresh"></i>
             更新
           </el-button>

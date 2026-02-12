@@ -102,7 +102,8 @@
       <div class="support-section">
         <p>如需获取访问权限，请联系系统管理员</p>
         <el-button 
-          type="text" 
+          type="primary"
+          link
           @click="contactAdmin"
           class="contact-link"
         >

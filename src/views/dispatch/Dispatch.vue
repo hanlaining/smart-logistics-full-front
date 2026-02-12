@@ -158,7 +158,7 @@
             <div v-if="optimizedRoutes.length > 0" class="route-info-panel">
               <div class="panel-header">
                 <h4>优化结果概览</h4>
-                <el-button type="text" :icon="Close" @click="clearRoutes" />
+                <el-button type="primary" link :icon="Close" @click="clearRoutes" />
               </div>
               
               <div class="panel-content">
@@ -241,7 +241,7 @@
               <el-table-column prop="weight" label="重量(kg)" width="80" align="center" />
               <el-table-column label="操作" width="100">
                 <template #default="{ row }">
-                  <el-button type="text" size="small" @click="showOrderDetail(row)">
+                  <el-button type="primary" link size="small" @click="showOrderDetail(row)">
                     详情
                   </el-button>
                 </template>
@@ -722,21 +722,59 @@ const clearMapRoutes = () => {
 
 // 在地图上绘制优化后的路线
 const drawRoutesOnMap = () => {
-  if (!AMap || !map) return
+  if (!AMap || !map) {
+    console.warn('地图未初始化，无法绘制路线')
+    return
+  }
   clearMapRoutes()
+  
+  if (!optimizedRoutes.value || optimizedRoutes.value.length === 0) {
+    console.warn('没有优化路线数据')
+    return
+  }
+  
   const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399']
+  
   optimizedRoutes.value.forEach((route, idx) => {
     const path = route.path
-    if (!path || path.length < 2) return
-    const polyline = new AMap.Polyline({
-      path,
-      strokeColor: colors[idx % colors.length],
-      strokeWeight: 6,
-      strokeOpacity: 0.9
-    })
-    polyline.setMap(map)
-    routePolylines.value.push(polyline)
+    if (!path || !Array.isArray(path) || path.length < 2) {
+      console.warn(`路线 ${idx} 数据无效:`, path)
+      return
+    }
+    
+    // 确保路径格式正确：[[lng, lat], ...]
+    const validPath = path.filter(point => 
+      Array.isArray(point) && point.length === 2 && 
+      typeof point[0] === 'number' && typeof point[1] === 'number'
+    )
+    
+    if (validPath.length < 2) {
+      console.warn(`路线 ${idx} 有效点不足:`, validPath)
+      return
+    }
+    
+    try {
+      const polyline = new AMap.Polyline({
+        path: validPath,
+        strokeColor: colors[idx % colors.length],
+        strokeWeight: 6,
+        strokeOpacity: 0.9,
+        lineJoin: 'round',
+        lineCap: 'round'
+      })
+      polyline.setMap(map)
+      routePolylines.value.push(polyline)
+      
+      // 自动调整地图视野以显示所有路线
+      if (idx === 0) {
+        map.setFitView([polyline], false, [50, 50, 50, 50])
+      }
+    } catch (error) {
+      console.error(`绘制路线 ${idx} 失败:`, error)
+    }
   })
+  
+  console.log(`成功绘制 ${routePolylines.value.length} 条路线`)
 }
 
 // 执行优化
@@ -782,8 +820,17 @@ const executeOptimization = async () => {
     totalTime.value = totalT
     savedCost.value = Math.round((refDist - totalD) * 80 * 100) / 100
     optimizeDialogVisible.value = false
-    setTimeout(drawRoutesOnMap, 100)
-    ElMessage.success('路径优化完成！已按遗传算法生成最优配送顺序并绘制路线。')
+    
+    // 确保地图已初始化后再绘制路线
+    if (map && AMap) {
+      // 使用 nextTick 确保 DOM 更新完成
+      setTimeout(() => {
+        drawRoutesOnMap()
+        ElMessage.success('路径优化完成！已按遗传算法生成最优配送顺序并绘制路线。')
+      }, 200)
+    } else {
+      ElMessage.success('路径优化完成！地图未初始化，路线将在地图加载后显示。')
+    }
   } catch (error) {
     ElMessage.error('优化失败：' + (error?.message || error))
   } finally {
