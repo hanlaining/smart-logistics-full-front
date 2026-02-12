@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智能物流配送管理系统</title>
+
+    <!-- 添加基础路径，确保资源正确加载 -->
+    <base href="/" />
+</head>
+
+<body>
+    <!-- 🚨 确保只有一个 #app 容器 -->
+    <div id="app"></div>
+
+    <!-- 🚨 确保 script 标签正确 -->
+    <script type="module" src="/src/main.js"></script>
+
+    <!-- 添加初始化脚本，防止路由问题 -->
+    <script>
+        // 确保所有未匹配的路由都返回 index.html
+        if (window.location.pathname !== '/' &&
+            !window.location.pathname.startsWith('/src/') &&
+            !window.location.pathname.startsWith('/assets/') &&
+            !window.location.pathname.startsWith('/api/') &&
+            !window.location.pathname.endsWith('.ico')) {
+
+            // 如果直接访问了类似 /dashboard 的路径，确保加载 Vue 应用
+            if (!window.location.hash && window.location.pathname !== '/') {
+                window.location.href = '/' + window.location.search + window.location.hash;
+            }
+        }
+    </script>
+</body>
+
+</html>

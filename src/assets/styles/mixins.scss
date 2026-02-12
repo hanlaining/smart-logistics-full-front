@@ -1,0 +1,593 @@
+// 响应式设计断点
+$breakpoints: (
+    'xs': 0px,
+    'sm': 576px,
+    'md': 768px,
+    'lg': 992px,
+    'xl': 1200px,
+    'xxl': 1400px) !default;
+
+// 响应式混合器
+@mixin respond-to($breakpoint) {
+    @if map-has-key($breakpoints, $breakpoint) {
+        $breakpoint-value: map-get($breakpoints, $breakpoint
+        );
+
+    @if $breakpoint-value ==0px {
+        @content;
+    }
+
+    @else {
+        @media (min-width: $breakpoint-value) {
+            @content;
+        }
+    }
+}
+
+@else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+}
+}
+
+@mixin respond-max($breakpoint) {
+    @if map-has-key($breakpoints, $breakpoint) {
+        $breakpoint-value: map-get($breakpoints, $breakpoint);
+
+        // 确保不是0px
+        @if $breakpoint-value >0px {
+
+            // 使用 calc() 函数进行数学运算
+            @media (max-width: calc(#{$breakpoint-value} - 1px)) {
+                @content;
+            }
+        }
+
+        @else {
+            // 对于0px的断点，不应用任何媒体查询
+            @warn "Cannot use respond-max with xs (0px) breakpoint";
+        }
+    }
+
+    @else {
+        @warn "Unknown breakpoint: #{$breakpoint}";
+    }
+}
+
+@mixin respond-between($min, $max) {
+    @if map-has-key($breakpoints, $min) and map-has-key($breakpoints, $max) {
+        $min-value: map-get($breakpoints, $min);
+        $max-value: map-get($breakpoints, $max);
+
+        @if $max-value >0px {
+            @media (min-width: $min-value) and (max-width: calc(#{$max-value} - 1px)) {
+                @content;
+            }
+        }
+
+        @else {
+            @media (min-width: $min-value) {
+                @content;
+            }
+        }
+    }
+
+    @else {
+        @warn "Unknown breakpoint: #{$min} or #{$max}";
+    }
+}
+
+// 替代方案：更简洁的写法
+@mixin screen-sm-down {
+    @media (max-width: 575.98px) {
+        @content;
+    }
+}
+
+@mixin screen-md-down {
+    @media (max-width: 767.98px) {
+        @content;
+    }
+}
+
+@mixin screen-lg-down {
+    @media (max-width: 991.98px) {
+        @content;
+    }
+}
+
+@mixin screen-xl-down {
+    @media (max-width: 1199.98px) {
+        @content;
+    }
+}
+
+@mixin screen-sm-up {
+    @media (min-width: 576px) {
+        @content;
+    }
+}
+
+@mixin screen-md-up {
+    @media (min-width: 768px) {
+        @content;
+    }
+}
+
+@mixin screen-lg-up {
+    @media (min-width: 992px) {
+        @content;
+    }
+}
+
+@mixin screen-xl-up {
+    @media (min-width: 1200px) {
+        @content;
+    }
+}
+
+@mixin screen-xxl-up {
+    @media (min-width: 1400px) {
+        @content;
+    }
+}
+
+// 实用的断点快捷方式
+@mixin mobile {
+    @media (max-width: 767.98px) {
+        @content;
+    }
+}
+
+@mixin tablet {
+    @media (min-width: 768px) and (max-width: 991.98px) {
+        @content;
+    }
+}
+
+@mixin desktop {
+    @media (min-width: 992px) {
+        @content;
+    }
+}
+
+@mixin desktop-lg {
+    @media (min-width: 1200px) {
+        @content;
+    }
+}
+
+// 弹性盒子布局混合器
+@mixin flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@mixin flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+@mixin flex-start {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+@mixin flex-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+@mixin flex-column {
+    display: flex;
+    flex-direction: column;
+}
+
+@mixin flex-column-center {
+    @include flex-column;
+    align-items: center;
+    justify-content: center;
+}
+
+// 文字溢出省略号
+@mixin text-ellipsis($lines: 1) {
+    @if $lines ==1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @else {
+        display: -webkit-box;
+        -webkit-line-clamp: $lines;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+// 清除浮动
+@mixin clearfix {
+    &::after {
+        content: '';
+        display: table;
+        clear: both;
+    }
+}
+
+// 位置定位辅助
+@mixin position-absolute($top: null, $right: null, $bottom: null, $left: null) {
+    position: absolute;
+
+    @if $top {
+        top: $top;
+    }
+
+    @if $right {
+        right: $right;
+    }
+
+    @if $bottom {
+        bottom: $bottom;
+    }
+
+    @if $left {
+        left: $left;
+    }
+}
+
+@mixin position-fixed($top: null, $right: null, $bottom: null, $left: null) {
+    position: fixed;
+
+    @if $top {
+        top: $top;
+    }
+
+    @if $right {
+        right: $right;
+    }
+
+    @if $bottom {
+        bottom: $bottom;
+    }
+
+    @if $left {
+        left: $left;
+    }
+}
+
+// 卡片阴影
+@mixin card-shadow($level: 1) {
+    @if $level ==1 {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+
+    @else if $level ==2 {
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+    }
+
+    @else if $level ==3 {
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+    }
+
+    @else if $level ==4 {
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    @else if $level ==5 {
+        box-shadow: 0 19px 38px rgba(0, 0, 0, 0.3), 0 15px 12px rgba(0, 0, 0, 0.22);
+    }
+}
+
+// 动画混合器
+@mixin transition($properties: all, $duration: 0.3s, $timing: ease-in-out) {
+    transition: $properties $duration $timing;
+}
+
+@mixin fade-in($duration: 0.3s) {
+    animation: fadeIn $duration ease-in-out;
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+}
+
+@mixin slide-in-up($duration: 0.3s) {
+    animation: slideInUp $duration ease-out;
+
+    @keyframes slideInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+}
+
+// 按钮样式
+@mixin button-style($bg-color, $text-color: #fff, $hover-bg: null, $hover-text: null) {
+    background-color: $bg-color;
+    color: $text-color;
+    border: 1px solid darken($bg-color, 5%);
+
+    &:hover,
+    &:focus {
+        background-color: $hover-bg or darken($bg-color, 10%);
+        border-color: darken($bg-color, 15%);
+        color: $hover-text or $text-color;
+    }
+
+    &:active {
+        background-color: $hover-bg or darken($bg-color, 15%);
+        border-color: darken($bg-color, 20%);
+    }
+}
+
+// 物流主题渐变
+@mixin logistics-gradient($direction: to right) {
+    background: linear-gradient($direction, #1890ff, #36cfc9);
+}
+
+@mixin logistics-gradient-dark($direction: to right) {
+    background: linear-gradient($direction, #0050b3, #08979c);
+}
+
+@mixin logistics-gradient-light($direction: to right) {
+    background: linear-gradient($direction, #69c0ff, #87e8de);
+}
+
+// 地图标记样式
+@mixin vehicle-marker($size: 32px) {
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 6px solid #fff;
+    }
+}
+
+// 状态标签颜色
+@mixin status-badge($color) {
+    background-color: rgba($color, 0.1);
+    color: $color;
+    border: 1px solid rgba($color, 0.2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+// 滚动条样式
+@mixin custom-scrollbar($width: 6px, $track-color: #f1f1f1, $thumb-color: #c1c1c1) {
+    &::-webkit-scrollbar {
+        width: $width;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: $track-color;
+        border-radius: $width;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $thumb-color;
+        border-radius: $width;
+
+        &:hover {
+            background: darken($thumb-color, 10%);
+        }
+    }
+}
+
+// 布局栅格系统辅助
+@mixin make-col($size, $columns: 12) {
+    flex: 0 0 percentage($size / $columns);
+    max-width: percentage($size / $columns);
+}
+
+// 安全区域适配（移动端）
+@mixin safe-area-padding($property: padding) {
+    #{$property}: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+// 禁用文本选择
+@mixin disable-select {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+// 硬件加速（提升动画性能）
+@mixin hardware-acceleration {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+// 字体样式
+@mixin font-smoothing {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// 隐藏滚动条但仍可滚动
+@mixin hide-scrollbar {
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+// 输入框样式
+@mixin input-style($border-color: #dcdfe6, $focus-border-color: #409eff) {
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    padding: 8px 12px;
+    transition: border-color 0.3s ease;
+
+    &:focus {
+        border-color: $focus-border-color;
+        box-shadow: 0 0 0 2px rgba($focus-border-color, 0.1);
+        outline: none;
+    }
+
+    &:disabled {
+        background-color: #f5f7fa;
+        border-color: #e4e7ed;
+        cursor: not-allowed;
+    }
+}
+
+// 表格样式
+@mixin table-style($striped: true, $hover: true) {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+        background-color: #fafafa;
+        font-weight: 600;
+        color: #262626;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    @if $striped {
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+    }
+
+    @if $hover {
+        tbody tr:hover {
+            background-color: #f6f6f6;
+        }
+    }
+}
+
+// 模态框样式
+@mixin modal-style($max-width: 520px) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .modal-content {
+        background: #fff;
+        border-radius: 8px;
+        max-width: $max-width;
+        width: 100%;
+        max-height: 80vh;
+        overflow: auto;
+        box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+    }
+}
+
+// 工具提示样式
+@mixin tooltip-style($bg-color: #333, $text-color: #fff) {
+    position: absolute;
+    background: $bg-color;
+    color: $text-color;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+    z-index: 1000;
+    box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+    &::before {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-style: solid;
+    }
+}
+
+// 加载动画
+@mixin loading-spinner($size: 20px, $color: #409eff) {
+    @keyframes spinner-rotate {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    width: $size;
+    height: $size;
+    border: 2px solid rgba($color, 0.2);
+    border-radius: 50%;
+    border-top-color: $color;
+    animation: spinner-rotate 0.8s linear infinite;
+}
+
+// 分割线
+@mixin divider($color: #f0f0f0, $margin: 16px) {
+    height: 1px;
+    background: $color;
+    margin: $margin 0;
+    border: none;
+}
+
+// 圆角渐变边框
+@mixin gradient-border($gradient, $border-width: 2px, $radius: 8px) {
+    position: relative;
+    border-radius: $radius;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: -$border-width;
+        left: -$border-width;
+        right: -$border-width;
+        bottom: -$border-width;
+        background: $gradient;
+        border-radius: calc($radius + #{$border-width});
+        z-index: -1;
+    }
+}
