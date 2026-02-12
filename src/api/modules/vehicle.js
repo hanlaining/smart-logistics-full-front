@@ -1,5 +1,6 @@
 import request from "../request";
 
+// 对接规范：baseURL 含 /api；后端返回 Result<T>（code/message/data），成功 code=200，取 data。Controller 路径参考 smart-logistics-back。
 // 🎭 Mock 版本的车辆管理 API
 export const vehicleApi = {
   // 获取车辆列表 - Mock
@@ -154,6 +155,7 @@ export const getVehicleDistribution = vehicleApi.getVehicleDistribution;
 // 也导出原对象
 export default vehicleApi;
 
+// 对接时：改为 request 调用后端路径，响应取 res.data（Result 格式见后端 Result.java）。
 // TODO: 对接真实后端时，替换为以下代码：
 // export const vehicleApi = {
 //   async getVehicleList(params) {

@@ -119,6 +119,12 @@
             </div>
             <span class="action-label">系统设置</span>
           </div>
+          <div class="action-item" @click="goToDataScreen">
+            <div class="action-icon" style="background: rgba(0, 212, 255, 0.15); color: #00d4ff;">
+              <el-icon><Monitor /></el-icon>
+            </div>
+            <span class="action-label">可视化大屏</span>
+          </div>
         </div>
       </el-card>
     </div>
@@ -400,7 +406,8 @@ import {
   User,
   Odometer,
   Setting,
-  Download
+  Download,
+  Monitor
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -1506,6 +1513,7 @@ const goToMap = () => router.push('/map')
 const goToReport = () => router.push('/report')
 const goToProfile = () => router.push('/profile')
 const goToSettings = () => router.push('/settings')
+const goToDataScreen = () => router.push('/data-screen')
 
 // 地图相关
 const refreshMap = () => {
@@ -1530,7 +1538,7 @@ const initRealMap = async () => {
     try {
       const AMap = await AMapLoader.load({
         key: amapKey,
-        version: '2.0',
+        version: import.meta.env.VITE_AMAP_VERSION || '2.0',
         plugins: ['AMap.ToolBar', 'AMap.Scale']
       })
       

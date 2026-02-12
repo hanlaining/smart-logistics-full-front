@@ -21,6 +21,7 @@ export default defineConfig({
     host: "0.0.0.0", // 允许外部访问
     open: true, // 启动时自动打开浏览器
     cors: true, // 允许跨域
+    strictPort: false, // 端口被占用时自动尝试下一个端口
 
     // 🚨 关键修复：支持 Vue Router 的 history 模式
     historyApiFallback: {
@@ -60,9 +61,8 @@ export default defineConfig({
       ],
     },
 
-    // 🚨 恢复热更新（先注释掉您原来的配置）
-    // force: true, // 强制刷新 - 暂时注释
-    hmr: true, // 启用热更新 - 暂时启用
+    // HMR 配置（热模块替换）- 使用默认配置即可
+    hmr: true,
     watch: {
       // 恢复文件监听
       ignored: ["!**/src/**"], // 只忽略非 src 目录的文件

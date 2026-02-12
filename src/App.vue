@@ -68,15 +68,20 @@ const showDebug = computed(() => {
   return import.meta.env.MODE === 'development'
 })
 
-// 初始化WebSocket连接
+// 初始化WebSocket连接（实时推送，对接后端 TrackWebSocket：/websocket/track/{adminId}）
 const initWebSocket = async () => {
   try {
-    const wsUrl = import.meta.env.VITE_WS_URL
-    if (!wsUrl) {
-      console.warn('WebSocket URL未配置')
+    const baseUrl = import.meta.env.VITE_WS_BASE_URL
+    if (!baseUrl || typeof baseUrl !== 'string') {
+      if (import.meta.env.MODE === 'development') {
+        console.info('[WebSocket] 未配置 VITE_WS_BASE_URL，实时推送不可用。对接后端后请在 .env 中配置，例如：ws://localhost:8081')
+      }
       return
     }
-    
+    const adminId = store.getters.userInfo?.id ?? '1'
+    let base = baseUrl.trim().replace(/\/$/, '')
+    if (!/^wss?:\/\//i.test(base)) base = (base.startsWith('https') ? 'wss://' : 'ws://') + base.replace(/^https?:\/\//, '')
+    const wsUrl = base + '/websocket/track/' + encodeURIComponent(adminId)
     await webSocketService.connect(wsUrl)
     
     // 订阅车辆位置更新

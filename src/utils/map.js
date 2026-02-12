@@ -1,4 +1,5 @@
 import AMapLoader from "@amap/amap-jsapi-loader";
+import { getAmapKey, getAmapVersion } from "./amap";
 
 // 地图实例缓存
 let mapInstance = null;
@@ -14,8 +15,8 @@ export async function initAMap(containerId, options = {}) {
   try {
     if (!AMap) {
       AMap = await AMapLoader.load({
-        key: import.meta.env.VITE_AMAP_KEY,
-        version: "2.0",
+        key: getAmapKey(),
+        version: getAmapVersion(),
         plugins: [
           "AMap.ToolBar",
           "AMap.Scale",

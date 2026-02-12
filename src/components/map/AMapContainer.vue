@@ -343,13 +343,15 @@ const mapOverlays = reactive({
 const initMap = async () => {
   try {
     if (!props.mapKey) {
-      console.error('高德地图Key未配置')
+      if (import.meta.env.MODE === 'development') {
+        console.warn('[高德地图] 请在 .env.development 中配置 VITE_AMAP_KEY 以显示地图')
+      }
       return
     }
     
     AMap = await AMapLoader.load({
       key: props.mapKey,
-      version: '2.0',
+      version: import.meta.env.VITE_AMAP_VERSION || '2.0',
       plugins: [
         'AMap.ToolBar',
         'AMap.Scale',

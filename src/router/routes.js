@@ -68,6 +68,16 @@ export const constantRoutes = [
     },
   },
   {
+    path: "/data-screen",
+    name: "DataScreen",
+    component: () => import("@/views/dashboard/SmartLogisticsDashboard.vue"),
+    meta: {
+      title: "可视化大屏",
+      hidden: true,
+      noAuth: false,
+    },
+  },
+  {
     path: "/:pathMatch(.*)*",
     redirect: "/404",
     meta: { hidden: true },
@@ -105,6 +115,16 @@ export const asyncRoutes = [
       title: "订单统计",
       icon: "📊",
       roles: ["admin", "dispatcher"],
+    },
+  },
+  {
+    path: "report",
+    name: "Report",
+    component: () => import("@/views/report/Report.vue"),
+    meta: {
+      title: "数据报表",
+      icon: "📈",
+      roles: ["admin", "dispatcher", "courier", "viewer"],
     },
   },
   // 配送调度

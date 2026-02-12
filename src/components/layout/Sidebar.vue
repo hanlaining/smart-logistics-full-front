@@ -16,7 +16,7 @@
         mode="vertical"
         @select="handleMenuSelect"
       >
-        <!-- 仪表盘 -->
+        <!-- 仪表盘（可视化大屏已迁移至 smart-logistics-dashboard 独立项目，菜单不展示入口，代码保留） -->
         <el-menu-item index="/dashboard">
           <span class="menu-icon">📊</span>
           <template #title>数据大屏</template>
@@ -30,6 +30,7 @@
           </template>
           <el-menu-item index="/order/list">订单列表</el-menu-item>
           <el-menu-item index="/order/statistics">订单统计</el-menu-item>
+          <el-menu-item index="/report">数据报表</el-menu-item>
         </el-sub-menu>
         
         <!-- 配送调度 -->

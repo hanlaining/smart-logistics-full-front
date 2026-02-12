@@ -50,8 +50,8 @@ const initMap = async () => {
   if (!mapContainer.value) return
   try {
     AMap = await AMapLoader.load({
-      key: import.meta.env.VITE_AMAP_KEY || 'your-amap-key',
-      version: '2.0',
+      key: import.meta.env.VITE_AMAP_KEY,
+      version: import.meta.env.VITE_AMAP_VERSION || '2.0',
       plugins: ['AMap.ToolBar', 'AMap.Scale'],
     })
     map = new AMap.Map(mapContainer.value, {

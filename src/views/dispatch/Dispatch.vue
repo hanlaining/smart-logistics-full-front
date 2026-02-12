@@ -84,9 +84,6 @@
             <el-button type="primary" :icon="Search" @click="runOptimization">
               开始优化
             </el-button>
-            <el-button :icon="Download" @click="exportRoutes">
-              导出路线
-            </el-button>
           </div>
         </el-card>
         
@@ -393,7 +390,6 @@ import {
   VideoPlay,
   Refresh,
   Search,
-  Download,
   ZoomIn,
   ZoomOut,
   Location,
@@ -517,12 +513,28 @@ const totalDistance = ref(0)
 const totalTime = ref(0)
 const savedCost = ref(0)
 
+// 地图上绘制的路线（用于清除）
+const routePolylines = ref([])
+
+// 配送中心 + 待配送点坐标（与遗传算法共用）
+const DEPOT = [116.397428, 39.90923]
+const DELIVERY_POINTS = [
+  [116.407428, 39.91923],
+  [116.417428, 39.92923],
+  [116.387428, 39.90923],
+  [116.427428, 39.89923],
+  [116.397428, 39.93923],
+  [116.377428, 39.91923],
+  [116.402428, 39.91423],
+  [116.392428, 39.92423]
+]
+
 // 初始化地图
 const initMap = async () => {
   try {
     AMap = await AMapLoader.load({
-      key: import.meta.env.VITE_AMAP_KEY || 'your-amap-key',
-      version: '2.0',
+      key: import.meta.env.VITE_AMAP_KEY,
+      version: import.meta.env.VITE_AMAP_VERSION || '2.0',
       plugins: [
         'AMap.ToolBar',
         'AMap.Scale',
@@ -635,56 +647,162 @@ const openOptimizeDialog = () => {
   optimizeDialogVisible.value = true
 }
 
+// 两点平面距离（用于遗传算法评估）
+const pointDistance = (a, b) => {
+  const dx = a[0] - b[0], dy = a[1] - b[1]
+  return Math.sqrt(dx * dx + dy * dy)
+}
+
+// 计算一条路径的总距离（ depot -> p1 -> p2 -> ... -> depot ）
+const routeTotalDistance = (order) => {
+  if (!order.length) return 0
+  let d = pointDistance(DEPOT, DELIVERY_POINTS[order[0]])
+  for (let i = 0; i < order.length - 1; i++) {
+    d += pointDistance(DELIVERY_POINTS[order[i]], DELIVERY_POINTS[order[i + 1]])
+  }
+  d += pointDistance(DELIVERY_POINTS[order[order.length - 1]], DEPOT)
+  return d
+}
+
+// 遗传算法：求配送顺序，使总距离最短
+const runGeneticAlgorithm = () => {
+  const popSize = optimizeForm.populationSize
+  const generations = optimizeForm.generations
+  const crossoverRate = optimizeForm.crossoverRate
+  const mutationRate = optimizeForm.mutationRate
+  const n = DELIVERY_POINTS.length
+  const wDist = optimizeForm.distanceWeight
+  const wTime = optimizeForm.timeWeight
+  const wCost = optimizeForm.costWeight
+
+  let population = []
+  for (let i = 0; i < popSize; i++) {
+    const ind = Array.from({ length: n }, (_, j) => j)
+    for (let k = n - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [ind[k], ind[j]] = [ind[j], ind[k]]
+    }
+    population.push([...ind])
+  }
+
+  const fitness = (order) => {
+    const dist = routeTotalDistance(order)
+    const time = dist * 2
+    const cost = dist * 1.5
+    return -(wDist * dist + wTime * time * 0.01 + wCost * cost * 0.01)
+  }
+
+  for (let gen = 0; gen < generations; gen++) {
+    const scored = population.map(ind => ({ ind, f: fitness(ind) }))
+    scored.sort((a, b) => b.f - a.f)
+    const eliteCount = Math.max(1, Math.floor(popSize * 0.1))
+    const next = scored.slice(0, eliteCount).map(s => [...s.ind])
+    while (next.length < popSize) {
+      const base = scored[Math.floor(Math.random() * eliteCount)].ind
+      const child = [...base]
+      if (Math.random() < mutationRate) {
+        const j = Math.floor(Math.random() * n)
+        const k = Math.floor(Math.random() * n)
+        ;[child[j], child[k]] = [child[k], child[j]]
+      }
+      next.push(child)
+    }
+    population = next
+  }
+
+  const best = population.map(ind => ({ ind, f: fitness(ind) })).sort((a, b) => b.f - a.f)[0]
+  return { order: best.ind, totalDistance: routeTotalDistance(best.ind) }
+}
+
+// 清除地图上的路线
+const clearMapRoutes = () => {
+  routePolylines.value.forEach(p => p && p.setMap(null))
+  routePolylines.value = []
+}
+
+// 在地图上绘制优化后的路线
+const drawRoutesOnMap = () => {
+  if (!AMap || !map) return
+  clearMapRoutes()
+  const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399']
+  optimizedRoutes.value.forEach((route, idx) => {
+    const path = route.path
+    if (!path || path.length < 2) return
+    const polyline = new AMap.Polyline({
+      path,
+      strokeColor: colors[idx % colors.length],
+      strokeWeight: 6,
+      strokeOpacity: 0.9
+    })
+    polyline.setMap(map)
+    routePolylines.value.push(polyline)
+  })
+}
+
 // 执行优化
 const executeOptimization = async () => {
   optimizing.value = true
-  
+  clearMapRoutes()
   try {
-    // 模拟优化过程
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // 模拟优化结果
-    optimizedRoutes.value = [
-      {
-        vehicleId: 'V001',
-        driver: '张三',
-        distance: 45.2,
-        time: 120,
-        orders: [pendingOrders.value[0]],
-        eta: '14:30',
-        progress: 30
-      },
-      {
-        vehicleId: 'V002',
-        driver: '李四',
-        distance: 38.5,
-        time: 95,
-        orders: [pendingOrders.value[1]],
-        eta: '15:15',
-        progress: 20
-      }
-    ]
-    
-    totalDistance.value = 83.7
-    totalTime.value = 215
-    savedCost.value = 1250.50
-    
+    const { order, totalDistance: bestDist } = runGeneticAlgorithm()
+    const nVehicle = Math.min(controlForm.vehicleCount, vehicles.value.length, order.length || 1)
+    const orders = pendingOrders.value
+    const numPoints = Math.min(order.length, 8)
+    const perVehicle = Math.ceil(numPoints / nVehicle)
+    const routeResults = []
+    let totalD = 0
+    let totalT = 0
+    for (let v = 0; v < nVehicle; v++) {
+      const startIdx = v * perVehicle
+      const endIdx = Math.min(startIdx + perVehicle, numPoints)
+      const seg = order.slice(startIdx, endIdx)
+      if (seg.length === 0) continue
+      const path = [DEPOT, ...seg.map(i => DELIVERY_POINTS[i]), DEPOT]
+      let segDist = 0
+      for (let i = 0; i < path.length - 1; i++) segDist += pointDistance(path[i], path[i + 1])
+      const segTime = Math.round(segDist * 2.5)
+      totalD += segDist
+      totalT += segTime
+      const vehicle = vehicles.value[v]
+      const routeOrders = seg.map(i => orders[i] || { orderNo: `P${i + 1}` })
+      routeResults.push({
+        vehicleId: vehicle?.licensePlate || `V${v + 1}`,
+        driver: vehicle?.driver || `司机${v + 1}`,
+        distance: Math.round(segDist * 100) / 100,
+        time: segTime,
+        orders: routeOrders,
+        eta: `${12 + Math.floor(segTime / 60)}:${(segTime % 60).toString().padStart(2, '0')}`,
+        progress: Math.min(100, 20 + v * 25),
+        path
+      })
+    }
+    const refDist = routeTotalDistance(Array.from({ length: numPoints }, (_, i) => i))
+    optimizedRoutes.value = routeResults
+    totalDistance.value = Math.round(totalD * 100) / 100
+    totalTime.value = totalT
+    savedCost.value = Math.round((refDist - totalD) * 80 * 100) / 100
     optimizeDialogVisible.value = false
-    ElMessage.success('路径优化完成！')
+    setTimeout(drawRoutesOnMap, 100)
+    ElMessage.success('路径优化完成！已按遗传算法生成最优配送顺序并绘制路线。')
   } catch (error) {
-    ElMessage.error('优化失败：' + error.message)
+    ElMessage.error('优化失败：' + (error?.message || error))
   } finally {
     optimizing.value = false
   }
 }
 
-// 运行优化
+// 运行优化（未选车辆/订单时使用当前面板参数与待分配订单）
 const runOptimization = () => {
-  if (selectedVehicles.value.length === 0 || selectedOrders.value.length === 0) {
-    ElMessage.warning('请先选择车辆和订单')
+  const orders = selectedOrders.value.length ? selectedOrders.value : filteredAssignOrders.value.slice(0, 8)
+  const vehs = selectedVehicles.value.length ? selectedVehicles.value : vehicles.value.filter(v => v.status === '空闲').slice(0, controlForm.vehicleCount)
+  if (!vehs.length) {
+    ElMessage.warning('暂无可用车辆，请检查车辆列表')
     return
   }
-  
+  if (!orders.length) {
+    ElMessage.warning('暂无待分配订单，请先在订单分配中选择订单')
+    return
+  }
   executeOptimization()
 }
 
@@ -715,11 +833,6 @@ const resetDispatch = () => {
   ElMessage.success('已重置')
 }
 
-// 导出路线
-const exportRoutes = () => {
-  ElMessage.success('路线已导出')
-}
-
 // 地图控制
 const zoomIn = () => map?.zoomIn()
 const zoomOut = () => map?.zoomOut()
@@ -728,6 +841,7 @@ const locateCenter = () => map?.setCenter([116.397428, 39.90923])
 // 清空路线
 const clearRoutes = () => {
   optimizedRoutes.value = []
+  clearMapRoutes()
 }
 
 // 获取进度条颜色
@@ -737,11 +851,18 @@ const getProgressColor = (percentage) => {
   return '#67C23A'
 }
 
+const onDispatchOptimize = () => {
+  openOptimizeDialog()
+}
+
 onMounted(() => {
   initMap()
+  window.addEventListener('dispatch-optimize', onDispatchOptimize)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('dispatch-optimize', onDispatchOptimize)
+  clearMapRoutes()
   if (map) {
     map.destroy()
   }

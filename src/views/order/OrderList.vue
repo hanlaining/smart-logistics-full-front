@@ -44,21 +44,6 @@
       <div class="table-header">
         <div class="table-title">订单列表</div>
         <div class="table-actions">
-          <el-dropdown trigger="click" @command="(cmd) => handleExport(cmd)">
-            <el-button :icon="Download">
-              导出<el-icon class="el-icon--right"><arrow-down /></el-icon>
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="batch-excel">批量导出 Excel</el-dropdown-item>
-                <el-dropdown-item command="batch-pdf">批量导出 PDF</el-dropdown-item>
-                <el-dropdown-item command="batch-image">批量导出 图片</el-dropdown-item>
-                <el-dropdown-item divided command="all-excel">全部导出 Excel</el-dropdown-item>
-                <el-dropdown-item command="all-pdf">全部导出 PDF</el-dropdown-item>
-                <el-dropdown-item command="all-image">全部导出 图片</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
           <el-button :icon="Printer" @click="printData">打印</el-button>
           <el-tooltip content="刷新数据">
             <el-button :icon="RefreshRight" circle @click="refreshData" />
@@ -179,13 +164,11 @@ import {
   Search,
   Refresh,
   Plus,
-  Download,
   Printer,
   RefreshRight,
   View,
   Edit,
-  Delete,
-  ArrowDown
+  Delete
 } from '@element-plus/icons-vue'
 import { exportToExcel, exportToPdf, exportToImage } from '@/utils/export'
 import Pagination from '@/components/common/Pagination.vue'

@@ -1,5 +1,6 @@
 import request from "../request";
 
+// 对接规范：baseURL 配置为带 /api 的后端地址；后端统一返回 Result<T>（code/message/data），成功 code=200，取 data 作为业务数据。后端 Controller 路径参考 smart-logistics-back。
 // 🎭 Mock 版本的系统管理 API
 export const systemApi = {
   // 获取用户列表 - Mock
@@ -202,6 +203,7 @@ export const updateConfig = systemApi.updateConfig;
 // 也导出原对象
 export default systemApi;
 
+// 对接时：改为 request.get/post/put/delete(baseURL 已含 /api)，响应格式见 Result.java，取 res.data。
 // TODO: 对接真实后端时，替换为以下代码：
 // export const systemApi = {
 //   async getUserList(params) {

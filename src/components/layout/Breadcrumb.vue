@@ -6,14 +6,13 @@
         首页
       </el-breadcrumb-item>
       
-      <template v-for="(item, index) in breadcrumbList" :key="item.path">
-        <el-breadcrumb-item
-          v-if="item.meta?.title"
-          :to="index < breadcrumbList.length - 1 ? item.path : undefined"
-        >
-          {{ item.meta.title }}
-        </el-breadcrumb-item>
-      </template>
+      <el-breadcrumb-item
+        v-for="(item, index) in breadcrumbList"
+        :key="item.path || index"
+        :to="index < breadcrumbList.length - 1 ? item.path : undefined"
+      >
+        {{ item.meta?.title }}
+      </el-breadcrumb-item>
     </el-breadcrumb>
     
     <!-- 快捷操作区域 -->
@@ -37,11 +36,11 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { House, Refresh, Plus, Download, Upload } from '@element-plus/icons-vue'
+import { House, Refresh, Plus, MagicStick } from '@element-plus/icons-vue'
 
 const route = useRoute()
 
-// 计算面包屑列表
+// 计算面包屑列表（仅包含有 title 且未隐藏的路由，避免 v-for + v-if）
 const breadcrumbList = computed(() => {
   return route.matched.filter(item => item.meta?.title && !item.meta.hidden)
 })
@@ -67,12 +66,6 @@ const quickActions = computed(() => {
         icon: Plus,
         type: 'success',
         handler: () => handleCreateOrder()
-      },
-      {
-        name: 'export',
-        label: '导出',
-        icon: Download,
-        handler: () => handleExport()
       }
     )
   } else if (path.includes('/dispatch')) {
@@ -87,7 +80,7 @@ const quickActions = computed(() => {
       {
         name: 'optimize',
         label: '智能优化',
-        icon: 'MagicStick',
+        icon: MagicStick,
         handler: () => handleOptimize()
       }
     )
@@ -99,12 +92,6 @@ const quickActions = computed(() => {
         icon: Refresh,
         type: 'primary',
         handler: () => handleRefresh()
-      },
-      {
-        name: 'export',
-        label: '导出报表',
-        icon: Download,
-        handler: () => handleExportReport()
       }
     )
   }
@@ -129,11 +116,9 @@ const handleExport = () => {
 }
 
 const handleOptimize = () => {
-  console.log('智能优化')
-}
-
-const handleExportReport = () => {
-  console.log('导出报表')
+  if (route.path.includes('/dispatch')) {
+    window.dispatchEvent(new CustomEvent('dispatch-optimize'))
+  }
 }
 
 // 定义事件
